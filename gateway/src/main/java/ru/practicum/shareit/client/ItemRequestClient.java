@@ -20,10 +20,19 @@ public class ItemRequestClient extends BaseClient {
                 .requestFactory(() -> new HttpComponentsClientHttpRequestFactory()).build());
     }
 
-    public ResponseEntity<Object> create(long userId, Object dto) { return post("", userId, dto); }
-    public ResponseEntity<Object> getOwn(long userId) { return get("", userId); }
+    public ResponseEntity<Object> create(long userId, Object dto) {
+        return post("", userId, dto);
+    }
+
+    public ResponseEntity<Object> getOwn(long userId) {
+        return get("", userId);
+    }
+
     public ResponseEntity<Object> getAll(long userId, int from, int size) {
         return get("/all?from={from}&size={size}", userId, Map.of("from", from, "size", size));
     }
-    public ResponseEntity<Object> getById(long userId, Long requestId) { return get("/" + requestId, userId); }
+
+    public ResponseEntity<Object> getById(long userId, Long requestId) {
+        return get("/" + requestId, userId);
+    }
 }

@@ -20,13 +20,26 @@ public class ItemClient extends BaseClient {
                 .requestFactory(() -> new HttpComponentsClientHttpRequestFactory()).build());
     }
 
-    public ResponseEntity<Object> create(long userId, Object dto) { return post("", userId, dto); }
-    public ResponseEntity<Object> update(long userId, Long itemId, Object dto) { return patch("/" + itemId, userId, dto); }
-    public ResponseEntity<Object> getById(long userId, Long itemId) { return get("/" + itemId, userId); }
-    public ResponseEntity<Object> getAllByOwner(long userId) { return get("", userId); }
+    public ResponseEntity<Object> create(long userId, Object dto) {
+        return post("", userId, dto);
+    }
+
+    public ResponseEntity<Object> update(long userId, Long itemId, Object dto) {
+        return patch("/" + itemId, userId, dto);
+    }
+
+    public ResponseEntity<Object> getById(long userId, Long itemId) {
+        return get("/" + itemId, userId);
+    }
+
+    public ResponseEntity<Object> getAllByOwner(long userId) {
+        return get("", userId);
+    }
+
     public ResponseEntity<Object> search(long userId, String text) {
         return get("/search?text={text}", userId, Map.of("text", text == null ? "" : text));
     }
+
     public ResponseEntity<Object> addComment(long userId, Long itemId, Object dto) {
         return post("/" + itemId + "/comment", userId, dto);
     }
