@@ -77,7 +77,6 @@ public class BookingController {
         if (!dto.getStart().isBefore(dto.getEnd())) {
             throw new ValidationException("Дата начала должна быть раньше даты окончания");
         }
-        
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
         if (dto.getEnd().isBefore(now)) {
             throw new ValidationException("Дата окончания бронирования не может быть в прошлом");
