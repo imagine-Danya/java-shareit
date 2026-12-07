@@ -19,6 +19,9 @@ import ru.practicum.shareit.booking.dto.BookItemRequestDto;
 import ru.practicum.shareit.booking.dto.BookingState;
 import ru.practicum.shareit.exception.ValidationException;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
 @RestController
 @RequestMapping(path = "/bookings")
 @RequiredArgsConstructor
@@ -50,10 +53,7 @@ public class BookingController {
     @PostMapping
     public ResponseEntity<Object> bookItem(@RequestHeader(USER_ID_HEADER) long userId,
                                            @RequestBody @Valid BookItemRequestDto requestDto) {
-        if (requestDto.getStart() == null || requestDto.getEnd() == null
-                || !requestDto.getStart().isBefore(requestDto.getEnd())) {
-            throw new ValidationException("Дата начала должна быть раньше даты окончания");
-        }
+        validateBookingDates(requestDto);
         return bookingClient.bookItem(userId, requestDto);
     }
 
@@ -68,5 +68,22 @@ public class BookingController {
     public ResponseEntity<Object> getBooking(@RequestHeader(USER_ID_HEADER) long userId,
                                              @PathVariable Long bookingId) {
         return bookingClient.getBooking(userId, bookingId);
+    }
+
+    private void validateBookingDates(BookItemRequestDto dto) {
+        if (dto.getStart() == null || dto.getEnd() == null) {
+            throw new ValidationException("Даты начала и окончания бронирования обязательны");
+        }
+        if (!dto.getStart().isBefore(dto.getEnd())) {
+            throw new ValidationException("Дата начала должна быть раньше даты окончания");
+        }
+        
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        if (dto.getEnd().isBefore(now)) {
+            throw new ValidationException("Дата окончания бронирования не может быть в прошлом");
+        }
+        if (dto.getStart().isBefore(now.minusSeconds(1))) {
+            throw new ValidationException("Дата начала бронирования не может быть в прошлом");
+        }
     }
 }
