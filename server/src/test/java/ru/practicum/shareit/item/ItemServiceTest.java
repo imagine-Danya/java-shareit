@@ -31,14 +31,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Transactional
 @ActiveProfiles("test")
 class ItemServiceTest {
-    @Autowired ItemService itemService;
-    @Autowired UserService userService;
-    @Autowired UserRepository userRepository;
-    @Autowired ItemRepository itemRepository;
-    @Autowired BookingRepository bookingRepository;
-    @Autowired ItemRequestRepository requestRepository;
+    @Autowired
+    ItemService itemService;
+    @Autowired
+    UserService userService;
+    @Autowired
+    UserRepository userRepository;
+    @Autowired
+    ItemRepository itemRepository;
+    @Autowired
+    BookingRepository bookingRepository;
+    @Autowired
+    ItemRequestRepository requestRepository;
 
-    private Long user(String e) { return userService.create(new UserDto(null, "n", e)).getId(); }
+    private Long user(String e) {
+        return userService.create(new UserDto(null, "n", e)).getId();
+    }
 
     @Test
     void createWithRequestAndValidations() {
