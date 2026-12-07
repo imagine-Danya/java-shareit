@@ -18,10 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Transactional
 @ActiveProfiles("test")
 class ItemRequestServiceTest {
-    @Autowired ItemRequestService requestService;
-    @Autowired UserService userService;
+    @Autowired
+    ItemRequestService requestService;
+    @Autowired
+    UserService userService;
 
-    private Long user(String e) { return userService.create(new UserDto(null, "n", e)).getId(); }
+    private Long user(String e) {
+        return userService.create(new UserDto(null, "n", e)).getId();
+    }
 
     @Test
     void paginationAndErrors() {
