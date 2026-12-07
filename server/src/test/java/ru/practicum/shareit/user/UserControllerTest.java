@@ -77,4 +77,26 @@ class UserControllerTest {
         mvc.perform(delete("/users/1")).andExpect(status().isOk());
         verify(userService).delete(1L);
     }
+
+    @Test
+    void conflict409() throws Exception {
+        when(userService.create(any())).thenThrow(new ru.practicum.shareit.exception.ConflictException("dup"));
+        mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(new UserDto(null, "n", "a@b.com"))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void validation400() throws Exception {
+        when(userService.create(any())).thenThrow(new ru.practicum.shareit.exception.ValidationException("bad"));
+        mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsString(new UserDto(null, "n", "a@b.com"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void internal500() throws Exception {
+        when(userService.getById(anyLong())).thenThrow(new RuntimeException("boom"));
+        mvc.perform(get("/users/1")).andExpect(status().isInternalServerError());
+    }
 }
