@@ -100,7 +100,7 @@ class BookingServiceTest {
         assertThrows(ValidationException.class,
                 () -> bookingService.create(b, new NewBookingDto(av, f.minusDays(3), f.minusDays(2))));
         assertThrows(ValidationException.class,
-                () -> bookingService.create(b, new NewBookingDto(av, f.minusDays(1), f.plusDays(1))));
+                () -> bookingService.create(b, new NewBookingDto(av, f.minusDays(2), f.plusDays(1))));
         assertThrows(ValidationException.class,
                 () -> bookingService.create(b, new NewBookingDto(av, null, f)));
     }
