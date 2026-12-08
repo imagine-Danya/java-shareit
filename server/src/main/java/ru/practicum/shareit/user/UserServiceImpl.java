@@ -3,6 +3,7 @@ package ru.practicum.shareit.user;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.exception.ValidationException;
@@ -14,45 +15,47 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
 
     @Override
-    public UserDto create(UserDto userDto) {
-        if (userDto.getName() == null || userDto.getName().isBlank()) {
+    @Transactional
+    public UserDto create(UserDto dto) {
+        if (dto.getName() == null || dto.getName().isBlank()) {
             throw new ValidationException("Имя пользователя не может быть пустым");
         }
-        if (userDto.getEmail() == null || userDto.getEmail().isBlank()) {
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             throw new ValidationException("Email не может быть пустым");
         }
-        userRepository.findByEmailIgnoreCase(userDto.getEmail()).ifPresent(u -> {
-            throw new ConflictException("Пользователь с email " + userDto.getEmail() + " уже существует");
+        userRepository.findByEmailIgnoreCase(dto.getEmail()).ifPresent(u -> {
+            throw new ConflictException("Пользователь с email " + dto.getEmail() + " уже существует");
         });
-        return UserMapper.toUserDto(userRepository.save(UserMapper.toUser(userDto)));
+        return UserMapper.toUserDto(userRepository.save(UserMapper.toUser(dto)));
     }
 
     @Override
-    public UserDto update(Long userId, UserDto userDto) {
+    @Transactional
+    public UserDto update(Long userId, UserDto dto) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id " + userId + " не найден"));
-
-        if (userDto.getEmail() != null) {
-            if (userDto.getEmail().isBlank()) {
+        if (dto.getEmail() != null) {
+            if (dto.getEmail().isBlank()) {
                 throw new ValidationException("Email не может быть пустым");
             }
-            userRepository.findByEmailIgnoreCase(userDto.getEmail())
+            userRepository.findByEmailIgnoreCase(dto.getEmail())
                     .filter(u -> !u.getId().equals(userId))
                     .ifPresent(u -> {
-                        throw new ConflictException("Email " + userDto.getEmail() + " уже занят другим пользователем");
+                        throw new ConflictException("Email " + dto.getEmail() + " уже занят другим пользователем");
                     });
-            user.setEmail(userDto.getEmail());
+            user.setEmail(dto.getEmail());
         }
-        if (userDto.getName() != null) {
-            if (userDto.getName().isBlank()) {
+        if (dto.getName() != null) {
+            if (dto.getName().isBlank()) {
                 throw new ValidationException("Имя пользователя не может быть пустым");
             }
-            user.setName(userDto.getName());
+            user.setName(dto.getName());
         }
         return UserMapper.toUserDto(userRepository.save(user));
     }
@@ -71,6 +74,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void delete(Long userId) {
         userRepository.deleteById(userId);
     }
